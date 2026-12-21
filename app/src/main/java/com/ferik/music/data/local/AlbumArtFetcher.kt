@@ -46,7 +46,7 @@ class AlbumArtFetcher(
         }
 
         val context = options.context
-        val bytes = mediaStoreArt(context, mediaStoreUri) ?: embeddedPicture(context, albumId)
+        val bytes = loadAlbumArtBytes(context, mediaStoreUri)
         if (bytes == null) {
             if (knownMissing.size >= MAX_MISSING_ENTRIES) knownMissing.clear()
             knownMissing[albumId] = System.currentTimeMillis() + MISSING_TTL_MS
@@ -83,6 +83,17 @@ class AlbumArtFetcher(
             if (segments.size < 3) return null
             if (segments[segments.size - 2] != "albumart" || segments[segments.size - 3] != "audio") return null
             return segments.last().toLongOrNull()?.takeIf { it > 0 }
+        }
+
+        /**
+         * Artwork bytes for a MediaStore `albumart` URI: MediaStore's art first,
+         * then a picture embedded in the album's files; null when there is none.
+         * Shared by the image fetcher and the player-colour extractor so both
+         * always agree on what the cover is.
+         */
+        fun loadAlbumArtBytes(context: Context, uri: Uri): ByteArray? {
+            val albumId = albumIdOf(uri) ?: return null
+            return mediaStoreArt(context, uri) ?: embeddedPicture(context, albumId)
         }
 
         private fun mediaStoreArt(context: Context, uri: Uri): ByteArray? =

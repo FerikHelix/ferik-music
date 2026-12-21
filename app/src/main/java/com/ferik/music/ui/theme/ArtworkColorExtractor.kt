@@ -38,40 +38,34 @@ object ArtworkColorExtractor {
         return sample
     }
 
-    suspend fun seedFromArtworkUri(resolver: android.content.ContentResolver, uri: String?): Color? {
+    suspend fun seedFromArtworkUri(context: android.content.Context, uri: String?): Color? {
         if (uri.isNullOrBlank()) return null
         synchronized(cache) { cache[uri] }?.let { return it as? Color }
-        val seed = withContext(Dispatchers.IO) { loadSeed(resolver, uri) }
+        val seed = withContext(Dispatchers.IO) { loadSeed(context, uri) }
         synchronized(cache) { cache[uri] = seed ?: NoSeed() }
         return seed
     }
 
-    private fun loadSeed(resolver: android.content.ContentResolver, uri: String): Color? {
-        val bitmap = runCatching {
+    private fun loadSeed(context: android.content.Context, uri: String): Color? {
+        val bytes = runCatching {
             if (uri.startsWith("http://") || uri.startsWith("https://")) {
                 // Streamed-track artwork is remote; ContentResolver cannot open it.
                 val request = okhttp3.Request.Builder().url(uri).build()
-                httpClient.newCall(request).execute().use { response ->
-                    response.body?.bytes()?.let { bytes ->
-                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                        val opts = BitmapFactory.Options().apply {
-                            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
-                        }
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                    }
-                }
+                httpClient.newCall(request).execute().use { response -> response.body?.bytes() }
             } else {
                 val parsed = Uri.parse(uri)
-                // Read the size first, then decode downsampled: never inflate a full-size cover.
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(parsed)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                val opts = BitmapFactory.Options().apply {
-                    inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
-                }
-                resolver.openInputStream(parsed)?.use { BitmapFactory.decodeStream(it, null, opts) }
+                com.ferik.music.data.local.AlbumArtFetcher.loadAlbumArtBytes(context, parsed)
+                    ?: context.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
             }
-        }.getOrNull() ?: return null
+        }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+
+        // Read the size first, then decode downsampled: never inflate a full-size cover.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
+        }
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return null
         return try {
             seedFromBitmap(bitmap)
         } finally {

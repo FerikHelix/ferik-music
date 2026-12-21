@@ -65,11 +65,11 @@ fun PlayerScreen(
     onOpenOutput: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
     val track = state.currentTrack
     var seed by remember(track?.id) { mutableStateOf<Color?>(null) }
     LaunchedEffect(track?.id, track?.artworkUri) {
-        seed = track?.artworkUri?.let { ArtworkColorExtractor.seedFromArtworkUri(resolver, it) }
+        seed = track?.artworkUri?.let { ArtworkColorExtractor.seedFromArtworkUri(context, it) }
     }
     val scheme = remember(seed, darkTheme) {
         seed?.let { ArtworkPalette.schemeForSeed(it, darkTheme) }
