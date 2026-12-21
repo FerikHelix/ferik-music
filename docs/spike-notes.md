@@ -8,7 +8,7 @@
 | libusbdac (JitPack binary) | `com.github.ostrichbat2k:libusbdac:0.3.0` (commit `2c1adebf8e7baa3760ebbfa6d3d449bfad1b1187`) | https://github.com/ostrichbat2k/libusbdac |
 | AGP / Kotlin / Media3 / Compose BOM | 9.5.3 / 2.5.0 / 1.11.0 / 2026.12.00 | Maven (aligned with libusbdac 0.3.0's build) |
 
-## Test hardware (task 1.4) — confirmed 2026-12-21
+## Test hardware — confirmed 2026-12-21
 
 - DAP: **Snowsky Disc** — not Android, so it cannot run this app. There
   is no Android DAP available for testing.
@@ -18,8 +18,7 @@
   device with USB-C to host the DC04U. Record its model and Android
   version here once chosen. Until then the API 26 x86_64 emulator is the
   only reference device, and it has no USB host/DAC support.
-- The USB layer stays behind its interface with transparent fallback
-  (see design Decision 6).
+- The USB layer stays behind its interface with transparent fallback.
 
 ## Spike results
 
