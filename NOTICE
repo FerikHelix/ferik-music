@@ -1,0 +1,35 @@
+Ferik Music
+===========
+
+This project is distributed under the GNU General Public License v3.0
+or later (GPL-3.0-or-later) because it reuses GPL-3.0 components listed
+below. See LICENSE at the repository root for the full text.
+
+Third-party components
+----------------------
+
+1. InnerTune-lineage `innertube` module (vendored in `innertube/`)
+   Source: https://github.com/ItzSkyeYT/InterTune (innertube module)
+   Pinned commit: 9608a1ef1418fe2ee030317737f49044d28f46f4
+   Licence: GNU GPL v3.0 (see innertube/LICENSE-InterTune)
+   Origin: ViMusic (vfsfitvnm) -> InnerTune (Zion Huang) ->
+   OuterTune -> InterTune. The originally evaluated InnerTune pin
+   (2024) no longer resolves streams against current YouTube (stale
+   player clients return HTTP 400), so the maintained InterTune pin
+   is used instead — same module boundary, per design Decision 5.
+
+   Its NewPipeExtractor dependency (TeamNewPipe, GPL-3.0) is consumed
+   as a library binary via JitPack.
+
+2. libusbdac (consumed as a JitPack binary dependency)
+   Source: https://github.com/ostrichbat2k/libusbdac
+   Pinned version: com.github.ostrichbat2k:libusbdac:0.3.0
+                   (commit 2c1adebf8e7baa3760ebbfa6d3d449bfad1b1187)
+   Licence: GNU GPL v3.0 or later.
+
+3. AndroidX / Jetpack Compose / Media3, Coil, OkHttp, Ktor,
+   kotlinx-coroutines, kotlinx-serialization, Brotli decoder:
+   used as library dependencies under their respective licences
+   (Apache-2.0 for AndroidX/Coil/OkHttp/Kotlinx; Ktor and Brotli under
+   Apache-2.0 / MIT respectively). Full texts ship in the respective
+   upstream repositories.
